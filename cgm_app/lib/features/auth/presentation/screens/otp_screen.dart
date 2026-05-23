@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 
 import '../../../../app/config/env.dart';
 import '../../../../app/router.dart';
+import '../../../../app/storage/user_preferences.dart';
 
 class OtpScreen extends StatefulWidget {
   const OtpScreen({super.key});
@@ -76,6 +77,8 @@ class _OtpScreenState extends State<OtpScreen> {
       if (!mounted) {
         return;
       }
+
+      await UserPreferences.setPhoneNumber(_phoneNumber);
 
       Navigator.of(context).pushReplacementNamed(
         AppRouter.profile,

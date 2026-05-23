@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 
 import '../../../../app/config/env.dart';
 import '../../../../app/router.dart';
+import '../../../../app/storage/user_preferences.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -177,6 +178,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (!mounted) {
         return;
       }
+
+      await UserPreferences.setProfileCompleted(true);
 
       Navigator.of(context).pushReplacementNamed(
         AppRouter.onboarding,

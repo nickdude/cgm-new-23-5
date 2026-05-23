@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 class CgmSdk {
   static const MethodChannel _channel = MethodChannel('cgm_sdk');
   static const EventChannel _eventChannel = EventChannel('cgm_sdk_events');
+  static String? lastConnectedSn;
 
   static List<Map<String, dynamic>> _toMapList(dynamic value) {
     if (value is! List) {
@@ -136,6 +137,9 @@ class CgmSdk {
         'sn': sn,
       });
       final success = result == true;
+      if (success) {
+        lastConnectedSn = sn;
+      }
       developer.log('Connection ${success ? 'successful' : 'failed'}', name: 'CgmSdk');
       return success;
     } on PlatformException catch (e) {
@@ -151,6 +155,7 @@ class CgmSdk {
     try {
       developer.log('Disconnecting from device', name: 'CgmSdk');
       await _channel.invokeMethod('disconnect');
+      lastConnectedSn = null;
       developer.log('Device disconnected', name: 'CgmSdk');
     } on PlatformException catch (e) {
       developer.log('Failed to disconnect: ${e.message}', name: 'CgmSdk', error: e);

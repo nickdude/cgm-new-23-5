@@ -1,11 +1,16 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 
-import '../../../../app/config/env.dart';
 import '../../../../app/router.dart';
+import '../../../../app/storage/user_preferences.dart';
+
+class _RouteTarget {
+  final String route;
+  final Object? arguments;
+
+  const _RouteTarget(this.route, {this.arguments});
+}
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -28,40 +33,45 @@ class _SplashScreenState extends State<SplashScreen> {
       return;
     }
 
-    final nextRoute = await _resolveNextRoute();
+    final target = await _resolveNextRoute();
     if (!mounted) {
       return;
     }
 
-    Navigator.of(context).pushReplacementNamed(nextRoute);
-  }
-
-  Future<String> _resolveNextRoute() async {
-    try {
-      final response = await http.get(Uri.parse('${Env.apiBaseUrl}/api/app/bootstrap'));
-      if (response.statusCode >= 200 && response.statusCode < 300) {
-        final decoded = jsonDecode(response.body);
-        final splash = decoded is Map<String, dynamic> ? decoded['splash'] : null;
-        final nextRoute = splash is Map<String, dynamic> ? splash['nextRoute'] : null;
-        return _normalizeRoute(nextRoute);
-      }
-    } catch (_) {
-      // Fall back to the local auth entry when the backend is unavailable.
+    if (target.arguments != null) {
+      Navigator.of(context).pushReplacementNamed(target.route, arguments: target.arguments);
+    } else {
+      Navigator.of(context).pushReplacementNamed(target.route);
     }
-
-    return AppRouter.login;
   }
 
-  String _normalizeRoute(dynamic nextRoute) {
-    switch (nextRoute) {
-      case '/welcome':
-        return AppRouter.welcome;
-      case '/onboarding':
-        return AppRouter.onboarding;
-      case '/dashboard':
-        return AppRouter.dashboard;
-      default:
-        return AppRouter.welcome;
+  Future<_RouteTarget> _resolveNextRoute() async {
+    try {
+      final phoneNumber = await UserPreferences.getPhoneNumber();
+
+      if (phoneNumber == null || phoneNumber.isEmpty) {
+        return const _RouteTarget(AppRouter.welcome);
+      }
+
+      final profileCompleted = await UserPreferences.isProfileCompleted();
+      if (!profileCompleted) {
+        return _RouteTarget(AppRouter.profile, arguments: {'phoneNumber': phoneNumber});
+      }
+
+      final onboardingCompleted = await UserPreferences.isOnboardingCompleted();
+      if (!onboardingCompleted) {
+        return _RouteTarget(AppRouter.onboarding, arguments: {'phoneNumber': phoneNumber});
+      }
+
+      final cgmConnected = await UserPreferences.isCgmConnected();
+      if (!cgmConnected) {
+        return const _RouteTarget(AppRouter.cgmConnection);
+      }
+
+      return const _RouteTarget(AppRouter.dashboard);
+    } catch (_) {
+      // Fall back to welcome on any error
+      return const _RouteTarget(AppRouter.welcome);
     }
   }
 

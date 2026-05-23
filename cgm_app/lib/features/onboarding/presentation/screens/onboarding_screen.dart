@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 
 import '../../../../app/config/env.dart';
 import '../../../../app/router.dart';
+import '../../../../app/storage/user_preferences.dart';
 
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
@@ -238,6 +239,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       if (!mounted) {
         return;
       }
+
+      await UserPreferences.setOnboardingCompleted(true);
 
       Navigator.of(context).pushReplacementNamed(AppRouter.cgmConnection);
     } catch (error) {
