@@ -1,8 +1,9 @@
 import { Router } from 'express';
-import { appController } from './app.controller.js';
+import { appController, bootstrapController } from './app.controller.js';
 
 const router = Router();
 
-router.get('/bootstrap', appController);
+router.get('/bootstrap', bootstrapController);
+router.get('/app', appController);
 
 export default router;

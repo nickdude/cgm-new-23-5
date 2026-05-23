@@ -1,4 +1,4 @@
-import { getOnboardingByPhoneNumber, getUserByPhoneNumber, upsertUserOnboarding, upsertUserProfile, updateUserProfile } from './user.repository.js';
+import { getOnboardingByPhoneNumber, getUserByPhoneNumber, markCgmConnected, upsertUserOnboarding, upsertUserProfile, updateUserProfile } from './user.repository.js';
 
 export function userController(_req, res) {
   res.json({ module: 'users' });
@@ -131,5 +131,24 @@ export async function saveOnboardingController(req, res) {
     success: true,
     message: 'Onboarding data saved successfully.',
     data: user.onboardingData ?? {},
+  });
+}
+
+export async function markCgmConnectedController(req, res) {
+  const phoneNumber = req.params.phoneNumber;
+
+  if (!phoneNumber) {
+    return res.status(400).json({
+      success: false,
+      message: 'phoneNumber is required.',
+    });
+  }
+
+  const user = await markCgmConnected(phoneNumber);
+
+  return res.status(200).json({
+    success: true,
+    message: 'CGM connection marked successfully.',
+    data: user,
   });
 }

@@ -80,3 +80,15 @@ export async function upsertUserOnboarding(phoneNumber, onboardingData) {
     { upsert: true, new: true, setDefaultsOnInsert: true }
   ).lean();
 }
+
+export async function markCgmConnected(phoneNumber) {
+  return userModel.findOneAndUpdate(
+    { phoneNumber },
+    {
+      $set: {
+        cgmConnectedAt: new Date(),
+      },
+    },
+    { upsert: true, new: true, setDefaultsOnInsert: true }
+  ).lean();
+}
